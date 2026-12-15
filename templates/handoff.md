@@ -17,7 +17,7 @@ HANDOFF · <dátum>
 Task:          BRIEF-… / issue #… / poverenie (výsledok · hranica cyklu)
 Koordinátor:   …            Executor: …            Reviewer: …
 Scope:         celý head <SHA> / diff <base>..<head>
-Dôkazy:        tvrdenie — druh (vlastný beh · cudzí pôvodný dôkaz · prevzatá správa · neoverené) · verzia/čas
+Dôkazy:        tvrdenie — druh (vlastný beh/priame pozorovanie · cudzí pôvodný dôkaz · prevzatá správa · neoverené) · verzia/čas
 Oddelene:      kód · CI · merge · nasadenie · prevádzkový dôkaz · prijatie (každé zvlášť)
 Findings:      súbor:riadok — popis (otvorené)
 Debt:          … (vlastník)
