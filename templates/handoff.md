@@ -14,10 +14,13 @@
 ## Posledný handoff (T5)
 ```text
 HANDOFF · <dátum>
-Task:          BRIEF-… / issue #…
-Executor:      …            Reviewer: …
-Scope:         commit <hash> / diff <base>..<head>
+Task:          BRIEF-… / issue #… / poverenie (výsledok · hranica cyklu)
+Koordinátor:   …            Executor: …            Reviewer: …
+Scope:         celý head <SHA> / diff <base>..<head>
+Dôkazy:        tvrdenie — druh (vlastný beh · cudzí pôvodný dôkaz · prevzatá správa · neoverené) · verzia/čas
+Oddelene:      kód · CI · merge · nasadenie · prevádzkový dôkaz · prijatie (každé zvlášť)
 Findings:      súbor:riadok — popis (otvorené)
 Debt:          … (vlastník)
+Meranie:       čas do prijatia · zásahy/relay DECIDERA · integračné cykly · náklady alebo N/A
 Pre DECIDERA:  rozhodnutie, ktoré treba
 ```

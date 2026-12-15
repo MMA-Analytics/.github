@@ -1,14 +1,14 @@
-# MMA Operating Model v1
+# MMA Operating Model v2
 
 | | |
 |---|---|
-| Status | **Draft** → LIVE po schválení **ADR-0001** v `MMA-Analytics/prakesh` (four-eyes pka ↔ Mirko, Telegram) |
-| Verzia · dátum | v1.1 · 2026-10-29 (§3.1 dočasná výnimka four-eyes) · v1.0 · 2026-09-29 |
+| Status | **v1 LIVE** — v1.0 prijal prakesh [ADR-0001](https://github.com/MMA-Analytics/prakesh/blob/fdad9b678f8ee11913e54a51ccb97329e922ea70/docs/07_decisions/ADR-0001-target-architecture-and-operating-model.md) (Accepted retroaktívne 2026-10-11, realizované od 2026-09-29; záznam súhlasu = merge prakesh #120 pka); Telegram four-eyes pka ↔ Mirko z hlavičky v1 nahradil neskorší prakesh ADR-0010 D58 (podľa doplnku ADR-0001); v1.1 (§3.1) je zlúčená do `main` (#3) podľa rozhodnutia pka 2026-10-29. **v2.0 = zosúladenie s prakesh ADR-0029; účinná až od merge PR, ktorý ju zavádza (Accepted = merge pka); kým nie je zlúčená, platí v1.1 na `main`.** |
+| Verzia · dátum | v2.0 · 2026-12-15 (role, poverenie, koordinácia; ADR-0029 D270–D276) · v1.1 · 2026-10-29 (§3.1 dočasná výnimka four-eyes) · v1.0 · 2026-09-29 |
 | Owner | MMA-Analytics · DECIDER pka |
 | Platí pre | všetky repozitáre MMA-Analytics (aquien, aquien-bbrsc, xerxes, tzdravie, cz-sport, metamod-web, infra, prakesh, cpag, 3D svet) a všetkých agentov (Claude, Claude Code, Codex, GPT, agenti PRAKESH) |
 | Domov (cieľ) | `MMA-Analytics/.github/OPERATING-MODEL.md` + šablóny v `.github` + skills v plugine `mma-delivery` |
 | Nahrádza | `tzdravie-v2/docs/00_agent-governance.md` · `xerxes-bridge/docs/WORKING_AGREEMENT.md` + `docs/policy/governance.md` · `cz-sport-infra/docs/00_master/WORKING_AGREEMENT.md` · procesné časti `cz-sport-infra/AGENTS.md`, `DELIVERY_MODEL.md`, `cpag` CPA-005/010 (§ gate a ľudské vlastníctvo). Pôvod pravidiel: §14. |
-| Súvisí | `prakesh/docs/architecture/target.md` (§3.1 roly, §6 spoločný jazyk, E1) |
+| Súvisí | `prakesh/docs/architecture/target.md` (§3.1 roly, §6 spoločný jazyk, E1) · prakesh [ADR-0029](https://github.com/MMA-Analytics/prakesh/blob/fdad9b678f8ee11913e54a51ccb97329e922ea70/docs/07_decisions/ADR-0029-koordinacia-dodavky-roly-a-poverenie.md) D270–D276 (prijatý merge #295, 2026-12-15; „Proposed“ v hlavičke súboru je redakčný zostatok) a [skill](https://github.com/MMA-Analytics/prakesh/blob/fdad9b678f8ee11913e54a51ccb97329e922ea70/skills/mma/delivery-coordination/SKILL.md) `mma-delivery-coordination` |
 
 > Tento dokument hovorí, **ako** pracujeme. Nenesie produktovú pravdu, architektúru ani schémy projektov; tie majú svoje sloty (§9).
 > Oproti rámcom z praxe (§13) nič nevymýšľa, iba ich spája s pravidlami, ktoré sme si overili v našich repách.
@@ -34,13 +34,13 @@ Mimo svojej domény nerozhoduje žiadna úroveň. Rozpor medzi úrovňami → **
 
 | # | Princíp | Prakticky |
 |---|---|---|
-| G1 | **AI navrhuje, človek schvaľuje** | agent dodá návrh + zdôvodnenie + otvorené otázky; merge, výnimka a zmena významu = človek; AI nikdy neschvaľuje samu seba |
+| G1 | **AI navrhuje, človek schvaľuje** | agent dodá návrh + zdôvodnenie + otvorené otázky; rozhodnutie o merge, výnimke a zmene významu = človek (mechanické vykonanie jeho rozhodnutia iba podľa §3.3); AI nikdy neschvaľuje samu seba |
 | G2 | **Four-eyes** | autor nesmie schváliť vlastný návrh; reviewer nikdy nerecenzuje vlastnú prácu |
-| G3 | **Rola ≠ model** | pravidlá sa viažu na rolu; ktorý model ju hrá, určuje `AGENTS.md` projektu |
+| G3 | **Rola ≠ model** | pravidlá sa viažu na rolu; ktorý model ju hrá, určuje `AGENTS.md` projektu a jeho prijaté ADR; neoverené historické obsadenie nad nimi nemá autoritu |
 | G4 | **Git je kanonická pamäť** | rozhodnutie, stav a dôkaz sú v gite (od E2 aj v PRAKESH), nie v chate |
 | G5 | **Kontrakt pred implementáciou** | najprv pravidlá a akceptačné kritériá, potom kód; bez AC nie je implementácia |
 | G6 | **Empíria nad špekuláciou** | oprav a premeraj; hypotézu over pred diffom; tvrdenie bez dôkazu je hypotéza |
-| G7 | **Pomenuj koreň, nie symptóm** | ak KROK A zmení formuláciu problému, práca stojí do nového rozhodnutia |
+| G7 | **Pomenuj koreň, nie symptóm** | ak KROK A zmení formuláciu problému, práca stojí do nového rozhodnutia DECIDERA; poverenie (§3.2) ho nenahrádza, ak formuláciu problému výslovne nepokrýva |
 | G8 | **Malé vertikálne slicy** | end-to-end schopnosť na reálnych dátach; nie vrstva po vrstve |
 | G9 | **Adopt before build** | hotový štandard alebo nástroj je východisko; odchýlka iba s ADR |
 | G10 | **Abstrakcia až pri 2.–3. konzumentovi** | žiadne frameworky, premenovania ani platformy dopredu; nový dokument musí eliminovať ≥2 iné |
@@ -53,11 +53,14 @@ Mimo svojej domény nerozhoduje žiadna úroveň. Rozpor medzi úrovňami → **
 
 | Rola | Smie | Nesmie |
 |---|---|---|
-| **DECIDER** | autorizovať commit GO, push, merge, výnimky z tohto dokumentu; rozhodnúť spor po 2 kolách | — |
-| **ARCHITECT** | plán, brief, kontrakt slicu, adjudikácia review sporov, Decision Request DECIDEROVI | zapisovať do repa |
-| **EXECUTOR** | jediný zápis v session (v jednej session práve jeden); Decision Request pri rozpore | rozširovať rozsah, meniť architektúru potichu, commit/push bez pokynu |
+| **DECIDER** | autorizovať commit GO, push, merge, výnimky z tohto dokumentu; rozhodnúť spor po 2 kolách; vlastní produkt, podstatné kompromisy a prijatie; label, merge a override rozhoduje iba on | preniesť zodpovednosť za schválenie na model |
+| **ARCHITECT** (koordinátor a architekt) | vlastní schválený zákaznícky výsledok naprieč sedeniami a repami: cieľ, overenie predpokladu, závislosti, zadania/brief, kontrakt slicu, kontrola zložitosti a dôkazov, uzavretie celku; adjudikácia review sporov, Decision Request DECIDEROVI; v rozsahu poverenia (§3.2) komunikuje s oponentom a EXECUTOROM, číta repo a CI a vykoná povolené nezávislé lokálne overenie | zapisovať do repa; vydať Review OK, verdikt ani label ako vlastné schválenie (§7); konať mimo poverenia |
+| **EXECUTOR** | jediný zapisovateľ v jednom určenom repe (v jednej session práve jeden); vedie implementačný plán a rutinné implementačné voľby rieši samostatne; Decision Request pri rozpore; pred zásadnou zmenou kontraktu, novej vrstvy alebo runtime a pred krokom mimo rozsahu sa poradí s ARCHITECT | rozširovať rozsah, meniť architektúru potichu, commit/push mimo pokynu DECIDERA či poverenia (§3.2), vykonať label alebo merge (§3.3) |
+| **Oponent** (architektonický; nepovinná rola) | preveriť predpoklady, riziká a alternatívy v projektoch, kde je zapojený; pri triede B v PRAKESH/AQUIEN ostáva jeho Review OK a `PRE CC` podľa projektových ADR | viesť konkurenčný backlog; zapisovať do repa; trojstranné review každej drobnosti sa nevyžaduje |
 | **REVIEWER** | námietky, overenie dotazom do dát, verdikt | vykonávať vlastnú výhradu (formuluje, EXECUTOR vykoná); recenzovať vlastnú prácu |
 | **Schvaľovateľ (four-eyes)** | schváliť/zamietnuť návrh druhého | schváliť vlastný návrh |
+
+Roly sú povinné, konkrétne modely nie (G3): Claude ani Code sa nevynucujú pri samostatnej analytickej fáze.
 
 **Rodiny agentov** (register v `prakesh/target.md` §5):
 
@@ -67,7 +70,7 @@ Mimo svojej domény nerozhoduje žiadna úroveň. Rozpor medzi úrovňami → **
 | EXECUTOR | Claude Code · Codex · @databaza · @developer |
 | REVIEWER | @tester · @stavbyveduci · GPT (second opinion) · Claude chat (adversariálne na požiadanie) |
 
-**Obsadenie per projekt** je v `AGENTS.md` (T1). Východisko podľa dnešnej praxe:
+**Obsadenie per projekt** je v `AGENTS.md` (T1) a overuje sa tam podľa prijatých ADR projektu. Nižšie je iba historické východisko z čias v1 (nie overené aktuálne obsadenie; autoritu nemá nad ADR ani `AGENTS.md` projektu):
 
 | Projekt | DECIDER | ARCHITECT | EXECUTOR | REVIEWER | Schvaľovateľ |
 |---|---|---|---|---|---|
@@ -78,11 +81,39 @@ Mimo svojej domény nerozhoduje žiadna úroveň. Rozpor medzi úrovňami → **
 | prakesh | pka | Claude (chat) | Claude Code | GPT · @stavbyveduci | Mirko |
 | 3D svet | Mirko | určí Mirko | určí Mirko | určí Mirko | pka |
 
+Aktuálny režim PRAKESH (triedy A/B/docs, Security, Review OK pri triede B, koordinácia dodávky) určujú jeho prijaté ADR-0023 a ADR-0029; tento dokument ich neuvoľňuje a triedy ani výnimky PRAKESH sa na ostatné projekty neprenášajú automaticky.
+
 ### 3.1 Dočasné výnimky (DECIDER)
 
 | Výnimka | Znenie | Platnosť | Zdroj |
 |---|---|---|---|
 | **Four-eyes bez druhého človeka** (G2, rola Schvaľovateľ) | V organizácii je dnes jediný človek, pka. Kým nepríde druhý, four-eyes = **pka** (DECIDER: label a merge) + **Codex** (brána review) + **Review OK stavbyvedúceho** (chat Claude; kód, infra, runbook, migrácie). Obsadenie per projekt je v `AGENTS.md`. **Výslovné riziko:** jediný človek, revieweri sú modely. G1 platí: schvaľuje človek (pka), autor návrhu ani model neschvaľuje. | do príchodu druhého človeka, najneskôr do revízie **2026-12-31**; automaticky sa nepredlžuje | rozhodnutie pka 2026-10-29 · [prakesh ADR-0021 U5](https://github.com/MMA-Analytics/prakesh/blob/main/docs/07_decisions/ADR-0021-prakesh-reset-roles-truth-gate.md) · [prakesh#215](https://github.com/MMA-Analytics/prakesh/issues/215#issuecomment-6506472518) |
+
+### 3.2 Poverenie (ADR-0029 D272)
+
+Právo konať vzniká iba z konkrétneho poverenia DECIDERA pre úlohu. Návrh pravidla, príklad, ADR ani skill poverenie nie je a nijaké neudeľuje.
+
+| Pravidlo | Znenie |
+|---|---|
+| Polia | výsledok · repo a artefakty · povolené akcie · prostredie · primeraná hranica cyklu · STOP podmienky |
+| Cyklus | vopred povolený cyklus opráv a CI a výslovne aj review nežiada nové Allow pri každom rutinnom príkaze alebo commite; oprava a CI bez review review nepovoľujú |
+| Nový head | každý nový head vyžaduje nové dôkazy/receipts a verdikt na rovnakom SHA; staré receipts a Review OK sa neprenášajú |
+| STOP | výslovný STOP a zákaz opakovania majú prednosť; riešenie mimo poverenia nie je bežná oprava: STOP, Decision Request |
+| Vyhradené | merge, label, override, resolve, nastavenia GitHubu, nasadenie, zásah na hoste a produkčná DB majú osobitný konkrétny súhlas a kontrolu SHA (§3.3) |
+
+Poverenie môže vopred nahradiť iba pokyn DECIDERA k rutinným krokom (E15, E16); ostatné gates (§5) a hranice rolí platia ďalej.
+
+### 3.3 Rozhodnutie vs. mechanické vykonanie (ADR-0029 D273)
+
+Rozhodnutie (label, merge, override) je vždy DECIDERA. Jediná úzka výnimka: ak DECIDER v konkrétnom prípade výslovne poverí ARCHITECT jeho **mechanickým vykonaním** (nie schválením), musia byť splnené všetky podmienky:
+
+1. pôvodný súhlas DECIDERA, citovaný v zázname;
+2. konkrétny PR a head, podmienky a úspešné požadované kontroly;
+3. kontrola celého SHA bezprostredne pred akciou; iný head = STOP;
+4. vykonanie dovoľuje aj skutočný mechanizmus (ruleset, brána review, autor labelu); ak nie, STOP a akciu vykoná DECIDER, nikdy nie zmenou identity, nastavení či rulesetu ani override kvôli tomu.
+
+Nevzniká všeobecné právo na merge ani label. EXECUTOR túto výnimku nevykoná nikdy. Podmienky tohto dokumentu nemôže uvoľniť ani ADR-0029, ani skill. Brány ani identity sa touto výnimkou nemenia a §3.1 ostáva bez zmeny.
+
 ---
 
 ## 4 · Tok práce
@@ -106,7 +137,7 @@ DECIDER   ARCHITECT ARCHITECT EXECUTOR  EXECUTOR REVIEWER  DECIDER   DECIDER
 | PROVE | testy + runtime dôkaz ku každému AC (T7) | PR popis; trvalý dôkaz → `08_evidence` |
 | REVIEW | verdikt (T6) | PR review |
 | ACCEPT | ACCEPT / ACCEPT WITH DEBT / REJECT | PR · PRAKESH (Telegram four-eyes) |
-| MERGE | `main` | iba DECIDER, cez explicitný hash |
+| MERGE | `main` | iba DECIDER, cez explicitný hash (jediná výnimka: mechanické vykonanie podľa §3.3) |
 
 Mapovanie na Spec Kit: *constitution* = §2 + projektové pravidlá · *specify* = zámer + AC · *plan* = DESIGN/ADR · *tasks* = kontrakt slicu · *implement* = EXECUTE · *converge* = PROVE + REVIEW.
 
@@ -123,9 +154,21 @@ Mapovanie na Spec Kit: *constitution* = §2 + projektové pravidlá · *specify*
 | Predregistrácia | kritériá PASS/FAIL a atribúty sa zapíšu pred pohľadom na dáta |
 | Definícia pokroku | nová overiteľná end-to-end schopnosť na reálnych dátach; nie počet dokumentov, LOC, služieb ani AI funkcií |
 
+### 4.2 Koordinácia dodávky (ADR-0029 D271, D275, D276)
+
+| Téma | Znenie |
+|---|---|
+| Tok | jeden výsledok/AC a hranice → malá reprezentatívna skúška rozhodujúceho predpokladu → ohraničené zadanie → implementácia a primerané nezávislé overenie celého relevantného toku → finálne kontroly → rozhodnutie/overenie produktu a stručný handoff (T5) |
+| Kontrola architektúry | over významy ID, časov a jednotiek; jeden autoritatívny zdroj hodnoty; znovupouži kanonický engine a existujúcu prevádzkovú cestu; nová vrstva alebo kópia má dôvod, vlastníka a životný cyklus; over správnosť aj živosť po chybe a obnove; minimalizmus = najmenšia zmena, ktorá preukázateľne splní výsledok aj potrebné prevádzkové vlastnosti |
+| Hranica | po 45 min bez výsledku alebo rozhodujúceho dôkazu, najneskôr po dvoch neúspešných integračných cykloch, prehodnoť predpoklad a zvoľ menší krok v rozsahu; nie automaticky nové Allow ani ďalšiu rovnakú slučku. Počet review neobchádza nevyriešený nález ani rozhodnutie DECIDERA po jeho limite (§7) |
+| Sledovanie | schválený EXECUTOR a CI v aktuálnej úlohe sleduje do výsledku jeden ARCHITECT; EXECUTOR po pushi odovzdá SHA/PR a ukončí ťah (žiadny druhý polling); bez samovoľného cronu či background monitorovania; tento dokument aktuálnu úlohu nemení na trvalú automatizáciu a sledovanie po výsledku končí |
+| Dôkazy | pri každom tvrdení práve jeden druh: vlastný beh/priame pozorovanie · prečítaný cudzí pôvodný dôkaz · prevzatá správa · neoverené; čítanie CI nie je vlastné spustenie; verzia, čas a prostredie primerane riziku; jedna aktuálna evidencia, pôvodné logy, handoff pri míľniku; kód, CI, merge, nasadenie, prevádzkový dôkaz a prijatie sa vedú oddelene; z historických príkladov sa aktuálny stav nevyvodzuje. Existujúce sloty, citlivé dáta a tajomstvá sa nemenia (G12, S1) |
+| Meranie | bez nového telemetry systému: čas do prijatia, zásahy a relay DECIDERA, opakované integračné cykly, známe náklady alebo N/A |
+| Skills | metodika je v prijatom skille `mma-delivery-coordination` (ADR-0029 D276); stručný odkaz, nie povinnosť načítať všetky skills ani nový agent či runtime; skill oprávnenia neudeľuje, tie sú v rozhodnutiach a poverení. Mimo PRAKESH/AQUIEN sa metodika používa s vlastnými kontraktmi a fázou projektu; konkrétne zákaznícke či produktové údaje do tohto dokumentu nepatria |
+
 ---
 
-## 5 · Gates EXECUTORA (každý agent, bez výnimky)
+## 5 · Gates EXECUTORA (každý agent)
 
 | # | Gate | Pravidlo | Prečo (doložené) |
 |---|---|---|---|
@@ -133,7 +176,7 @@ Mapovanie na Spec Kit: *constitution* = §2 + projektové pravidlá · *specify*
 | E2 | **Baseline** | brief nesie `BASELINE: main @ <SHA>`; nesedí → Decision Request | cz-sport |
 | E3 | **KROK A (read-only)** | najprv over, ako to funguje dnes; potom navrhni zásah | xerxes |
 | E4 | **Hypothesis gate** | otestuj hypotézu pred písaním diffu | xerxes: 3× zachránené pred nefunkčným kódom |
-| E5 | **Reformulation gate** | ak KROK A zmení formuláciu problému → STOP, nové rozhodnutie | xerxes Wave 23: 3× premenovaný problém |
+| E5 | **Reformulation gate** | ak KROK A zmení formuláciu problému → STOP, nové rozhodnutie DECIDERA; poverenie (§3.2) ho nenahrádza, ak formuláciu problému výslovne nepokrýva | xerxes Wave 23: 3× premenovaný problém |
 | E6 | **Plan → STOP** | plan mode, review plánu pred zápisom | tzdravie |
 | E7 | **Rollback pripravený** | pred smoke/zásahom je známy návrat (`git checkout HEAD -- <file>`, snapshot) | xerxes |
 | E8 | **Literálny diff → STOP** | reviewer dostane diff, nie tabuľku ani zhrnutie | xerxes: „tabuľka klame, diff nie“ |
@@ -143,8 +186,8 @@ Mapovanie na Spec Kit: *constitution* = §2 + projektové pravidlá · *specify*
 | E12 | **Žiadny čiastočný smoke** | necommituje sa na čiastočný smoke, ani „výnimočne“ | xerxes |
 | E13 | **File-by-file add** | nikdy `git add -A`; po `add` over **obsah indexu** (`git diff --cached`, pri presunoch `git show :cesta`), nie `git status`; bez opportunistic cleanup | tzdravie S3e.3 |
 | E14 | **Spätná kompatibilita** | nová cesta vedľa starej; stará bitovo nezmenená (over v diffe) | xerxes |
-| E15 | **Commit** | iba na pokyn DECIDERA; Conventional Commits; trailer so stabilným menom nástroja (`Co-Authored-By: Claude Code <noreply@anthropic.com>` · `Co-Authored-By: Codex <noreply@openai.com>`) | tzdravie: trailer = rola, nie build |
-| E16 | **Push / merge** | iba na pokyn DECIDERA, cez explicitný hash; nikdy do `main`, nikdy `--no-verify`, nikdy force | xerxes, prakesh |
+| E15 | **Commit** | iba na pokyn DECIDERA alebo v rámci poverenia (§3.2); Conventional Commits; trailer so stabilným menom nástroja (`Co-Authored-By: Claude Code <noreply@anthropic.com>` · `Co-Authored-By: Codex <noreply@openai.com>`) | tzdravie: trailer = rola, nie build |
+| E16 | **Push / merge** | push iba na pokyn DECIDERA alebo v rámci poverenia (§3.2), cez explicitný hash; merge iba DECIDER (jediná výnimka: mechanické vykonanie podľa §3.3, nikdy EXECUTOR); nikdy do `main`, nikdy `--no-verify`, nikdy force | xerxes, prakesh |
 | E17 | **Prod read-only** | zápis do prod DB/servera len ak ho brief povoľuje, v pre-registrovanom rozsahu (počet záznamov, okno) | tzdravie |
 | E18 | **Dôkaz ku každému AC** | slice končí dôkazom proti každému akceptačnému kritériu (T7); testy sú súčasť implementácie | cz-sport |
 
@@ -175,6 +218,9 @@ Mapovanie na Spec Kit: *constitution* = §2 + projektové pravidlá · *specify*
 | Filtrovanie second opinion | **BER** vecné (invarianty, REQUIRED/OPTIONAL/FORBIDDEN, scenárový audit, diagnostika) · **ODMIETNI** predčasné (rename, framework, platforma dopredu). Rebrand ≠ hodnota. |
 | Čestnosť | uznať, keď má druhá strana pravdu; uznať vlastnú chybu; neprijímať pochvalu naslepo |
 | Spor po 2 kolách | záznam: dátum · artefakt · pozície · verdikt DECIDERA / OPEN (v projekte `08_evidence/review-log.md`, od E2 v PRAKESH) |
+| Koordinačné overenie | nie je formálne nezávislé review; autor (EXECUTOR ani ARCHITECT) nerecenzuje ani neschvaľuje vlastnú implementáciu a nevydáva Review OK, verdikt ani label ako vlastné schválenie; jediná výnimka je mechanické vykonanie rozhodnutia DECIDERA podľa §3.3 (nie schválenie) |
+| Finálny balík | pred predložením finálneho balíka na merge je PR „ready“ a automatické review dobehli na finálnom head; mechanizmy GitHubu sa tým nezavádzajú ani nevypínajú |
+| Počet review | neobchádza nevyriešený nález ani rozhodnutie DECIDERA po jeho limite |
 
 ---
 
@@ -185,7 +231,7 @@ Mapovanie na Spec Kit: *constitution* = §2 + projektové pravidlá · *specify*
 | Jazyk | slovensky, ≤5 viet prózy; zvyšok tabuľky, kód, diagramy; bez vaty |
 | Chyba | príčina → oprava → overenie |
 | Rozhodnutie | jedno rozhodnutie = jedna otázka; možnosti + odporúčanie; produktové veci nerozhoduje agent |
-| Odovzdávka | medzi agentmi vždy handoff packet (T5), nie copy-paste prepis |
+| Odovzdávka | medzi agentmi vždy handoff packet (T5), nie copy-paste prepis; bežné správy medzi sedeniami v rámci poverenia (§3.2) neprenáša DECIDER ručne |
 | Drift | „drž Operating Model“ → agent sa vráti k §2 a §5 |
 | Názvy chatov/taskov | `[Wave]-[typ]: predmet`; typ = VERIFY · KÓD · DOC · DECISION · SESSION (SESSION končí zápisom do `06_status/handoff.md`) |
 
@@ -288,8 +334,9 @@ každý repo:
 | Pravidlo | Znenie |
 |---|---|
 | Kto | návrh ktokoľvek (PR do `.github`); schvaľuje DECIDER + schvaľovateľ (four-eyes) |
-| Ako | zmena pravidla = PR do `.github` + firemný ADR v `MMA-Analytics/prakesh` (schválenie v Telegrame); oprava textu bez zmeny významu = PR bez ADR |
-| Verzia | minor = nové pravidlo/šablóna · major = zmena rolí, hierarchie alebo gates |
+| Ako | zmena pravidla = PR do `.github` + firemný ADR v `MMA-Analytics/prakesh` (Accepted = merge pka; Telegram four-eyes z v1 nahradil ADR-0010 D58); oprava textu bez zmeny významu = PR bez ADR |
+| Verzia | minor = nové pravidlo/šablóna · major = zmena rolí, hierarchie alebo gates (v2.0 mení roly a dotknuté gates podľa ADR-0029) |
+| Účinnosť | zmena je účinná až prijatím (merge) PR, ktorý ju zavádza; nezlúčený návrh sa nevydáva za účinný |
 | Uvoľnenie | projekt smie pravidlo sprísniť v `AGENTS.md`; uvoľniť iba cez ADR |
 
 ---
@@ -323,6 +370,7 @@ každý repo:
 | aquien DEAD_ENDS + gate dokumenty | §9.3, T8, T7, experiment + predregistrácia |
 | cpag CPA-005/010 | G1 (AI navrhuje, človek vlastní gate a význam) |
 | prakesh target | G12, S3, S4, V9, rodiny agentov |
+| prakesh ADR-0029 D270–D276 | §3 roly, §3.2, §3.3, §4.2, §7 (koordinačné overenie), úpravy G1, G3, G7, E5, E15, E16, T1, T5 |
 
 ---
 
@@ -340,19 +388,24 @@ Tento súbor ho iba dopĺňa (sprísniť smie, uvoľniť nie).
 | Rola | Kto |
 |---|---|
 | DECIDER | pka |
-| ARCHITECT | <Claude (chat) / ChatGPT / …> |
+| ARCHITECT (koordinátor a architekt) | <Codex / GPT / Claude (chat) / …> |
+| Oponent (nepovinný) | <Claude (chat) / —> |
 | EXECUTOR | <Claude Code / Codex> |
 | REVIEWER | <GPT / Claude chat / @tester> |
 | Schvaľovateľ | <Mirko> |
+
+Obsadenie zapíš podľa prijatého ADR projektu a over ho; neoverené historické obsadenie neuvádzaj ako platné (rola ≠ model).
 
 ## Čítaj pred implementáciou
 1. docs/06_status/handoff.md (§NEXT FOCUS)
 2. relevantné ADR v docs/07_decisions
 3. aktuálny brief (issue #…)
+4. aktuálne poverenie, ak existuje: výsledok · repo a artefakty · povolené akcie · prostredie · hranica cyklu · STOP (OM §3.2)
 
 ## Projektové pravidlá
 - <napr. PostgreSQL/PostGIS je System of Record>
 - <napr. zmrazené kontrakty: …>
+- <napr. triedy zmien a brány podľa rizika: iba ak ich projekt prijal ADR; z iného projektu sa neprenášajú>
 
 ## Príkazy
 - test: `<…>` · lint: `<…>` · run: `<…>`
@@ -409,11 +462,14 @@ Blokované:             čo čaká na rozhodnutie
 
 ```text
 HANDOFF · <dátum>
-Task:          BRIEF-… / issue #…
-Executor:      …            Reviewer: …
-Scope:         commit <hash> / diff <base>..<head>
+Task:          BRIEF-… / issue #… / poverenie (výsledok · hranica cyklu)
+Koordinátor:   …            Executor: …            Reviewer: …
+Scope:         celý head <SHA> / diff <base>..<head>
+Dôkazy:        tvrdenie — druh (vlastný beh · cudzí pôvodný dôkaz · prevzatá správa · neoverené) · verzia/čas
+Oddelene:      kód · CI · merge · nasadenie · prevádzkový dôkaz · prijatie (každé zvlášť)
 Findings:      súbor:riadok — popis (otvorené)
 Debt:          … (vlastník)
+Meranie:       čas do prijatia · zásahy/relay DECIDERA · integračné cykly · náklady alebo N/A
 Pre DECIDERA:  rozhodnutie, ktoré treba
 ```
 
