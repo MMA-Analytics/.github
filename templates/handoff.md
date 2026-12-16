@@ -15,12 +15,12 @@
 ```text
 HANDOFF · <dátum>
 Task:          BRIEF-… / issue #… / poverenie (výsledok · hranica cyklu)
-Koordinátor:   …            Executor: …            Reviewer: …
+Roly:          biznis partner: …  tech lead: …  executor: …  reviewer: …
 Scope:         celý head <SHA> / diff <base>..<head>
 Dôkazy:        tvrdenie — druh (vlastný beh/priame pozorovanie · cudzí pôvodný dôkaz · prevzatá správa · neoverené) · verzia/čas
 Oddelene:      kód · CI · merge · nasadenie · prevádzkový dôkaz · prijatie (každé zvlášť)
 Findings:      súbor:riadok — popis (otvorené)
 Debt:          … (vlastník)
-Meranie:       čas do prijatia · zásahy/relay DECIDERA · integračné cykly · náklady alebo N/A
+Meranie:       čas do použiteľného výsledku · zásahy/relay DECIDERA · opravné slučky · náklady (namerané · odhad · neznáme) alebo N/A
 Pre DECIDERA:  rozhodnutie, ktoré treba
 ```
